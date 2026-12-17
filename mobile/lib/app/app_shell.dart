@@ -17,22 +17,38 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
 
-  static const List<Widget> _pages = [
-    HomePage(),
-    ExplorePage(),
-    RecordPage(),
-    CommunityPage(),
-    ProfilePage(),
+  /// Tabs the user has opened. Pages are built lazily so that, for example,
+  /// the map (and its location prompt) only starts when Explore is first shown.
+  final Set<int> _visited = {0};
+
+  static const int _recordIndex = 2;
+
+  void _select(int index) => setState(() {
+    _selectedIndex = index;
+    _visited.add(index);
+  });
+
+  late final List<Widget> _pages = [
+    HomePage(onStartRecording: () => _select(_recordIndex)),
+    const ExplorePage(),
+    const RecordPage(),
+    const CommunityPage(),
+    const ProfilePage(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _pages),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          for (var i = 0; i < _pages.length; i++)
+            _visited.contains(i) ? _pages[i] : const SizedBox.shrink(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
+        onDestinationSelected: _select,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
